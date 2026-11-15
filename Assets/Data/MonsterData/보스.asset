@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f104a24f906c5a54cba4786fa6c6e888, type: 3}
+  m_Name: "\uBCF4\uC2A4"
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  monsterName: "\uBCF4\uC2A4"
+  monsterType: 1
+  monsterPrefab: {fileID: 3078782890581381069, guid: 993ff32102ad290439bc5c9493934cfb, type: 3}
+  attackPower: 1
+  maxHp: 30
+  currentHp: 0
+  moveSpeed: 0
+  attackRange: 20
+  attackSpeed: 0
+  projectilePrefab: {fileID: 0}
+  useGroundSlam: 1
+  useEyeLaser: 1
+  slamWarningTime: 1
+  slamCooldown: 4
+  slamStripOffsets:
+  - -9.3
+  - -3
+  - 3
+  - 9.3
+  slamStripWidth: 2
+  slamStripLength: 20
+  slamStripTopOffset: 3
+  laserWarningTime: 0.8
+  laserSweepDuration: 1.5
+  laserCooldown: 6
+  laserMaxAngle: 100
+  laserLength: 30
+  laserWidth: 0.4
+  patternInterval: 1

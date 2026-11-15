@@ -103,7 +103,8 @@ public class MonsterSpawner : MonoBehaviour
         {
             if (behaviour is MonsterChase || behaviour is MonsterAttack || behaviour is MonsterRangedAttack
                 || behaviour is RangeMonster || behaviour is ChargeMonster || behaviour is SuicideMonster
-                || behaviour is AcceleratingMonster || behaviour is EliteMonster || behaviour is MonsterLaser)
+                || behaviour is AcceleratingMonster || behaviour is EliteMonster || behaviour is MonsterLaser
+                || behaviour is BossMonster)
             {
                 behaviour.enabled = enabled;
             }
@@ -149,6 +150,12 @@ public class MonsterSpawner : MonoBehaviour
         if (chase != null)
         {
             chase.monsterData = data;
+        }
+
+        BossMonster boss = monster.GetComponent<BossMonster>();
+        if (boss != null && data is BossData bossData)
+        {
+            boss.bossData = bossData;
         }
 
         if (!activated)
