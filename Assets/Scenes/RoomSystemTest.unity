@@ -6570,11 +6570,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterSpawner
   monsterDataList:
-  - {fileID: 11400000, guid: 43db75ad7645c744b8c9b12ddff8921e, type: 2}
-  - {fileID: 11400000, guid: c49c202e4c7c1ac48ada04f96d6bcf19, type: 2}
-  - {fileID: 11400000, guid: 28ed1322520ab9a4fbc4bfcc8f12b449, type: 2}
-  - {fileID: 11400000, guid: c4faea7970506e640be933d0f2de7446, type: 2}
-  - {fileID: 11400000, guid: 48d35f314d13aa544aa0528b2ed9c8aa, type: 2}
+  - {fileID: 11400000, guid: 6e88828633e415a4cb41fa4e175a60bf, type: 2}
   spawnAreaSize: {x: 11, y: 7}
   spawnAreaCenter: {fileID: 0}
   minSpawnDistance: 1.5
