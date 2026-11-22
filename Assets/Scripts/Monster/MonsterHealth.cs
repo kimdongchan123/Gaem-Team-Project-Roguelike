@@ -68,6 +68,10 @@ public class MonsterHealth : MonoBehaviour
         currentHealth -= damageAmount;
         Log($"Monster Hit: {currentHealth}/{maxHealth}");
 
+        // 타격감 연출 (밀려나는 방향은 공격한 플레이어 기준)
+        Vector2 attackerPosition = attacker != null ? (Vector2)attacker.transform.position : (Vector2)transform.position;
+        CombatFeedback.OnMonsterDamaged(this, damageAmount, currentHealth <= 0, attackerPosition);
+
         if (currentHealth <= 0)
         {
             Die(attacker);
