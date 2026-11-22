@@ -15,6 +15,10 @@ public class MonsterSpawner : MonoBehaviour
     [Tooltip("스폰 위치 주변에 이 반경만큼 벽·문 같은 막힌 콜라이더가 없어야 소환함 (몬스터 몸 크기 정도)")]
     public float wallClearance = 0.7f;
 
+    [Header("보스")]
+    [Tooltip("보스는 무작위가 아니라 방(방이 없으면 스폰 영역) 위쪽 가운데에 고정 소환됨. 위쪽 끝에서 보스 중심까지의 거리")]
+    public float bossTopMargin = 2.5f;
+
     private readonly List<GameObject> spawnedMonsters = new List<GameObject>();
     private Transform player;
     private bool activated;
@@ -158,7 +162,8 @@ public class MonsterSpawner : MonoBehaviour
             return null;
         }
 
-        Vector2 spawnPos = GetNonOverlappingPosition();
+        // 보스 패턴(아래로 내려치기, 아래쪽으로 쓸어내리는 레이저)은 보스가 방 위쪽에 있어야 자연스러움
+        Vector2 spawnPos = data is BossData ? GetBossSpawnPosition() : GetNonOverlappingPosition();
         GameObject monster = Instantiate(data.monsterPrefab, spawnPos, Quaternion.identity);
         monster.name = data.monsterName;
         spawnedMonsters.Add(monster);
@@ -247,6 +252,20 @@ public class MonsterSpawner : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    // 방 위쪽 가운데 (방이 연결되어 있으면 방 크기 기준, 없으면 스폰 영역 기준)
+    private Vector2 GetBossSpawnPosition()
+    {
+        BoxCollider2D roomBox = owningRoom != null ? owningRoom.GetComponent<BoxCollider2D>() : null;
+        if (roomBox != null)
+        {
+            Bounds bounds = roomBox.bounds;
+            return new Vector2(bounds.center.x, bounds.max.y - bossTopMargin);
+        }
+
+        Vector2 center = GetAreaCenter();
+        return new Vector2(center.x, center.y + spawnAreaSize.y / 2f - bossTopMargin);
     }
 
     private Vector2 GetAreaCenter()

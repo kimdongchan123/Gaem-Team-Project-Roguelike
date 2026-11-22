@@ -260,11 +260,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 28ed1322520ab9a4fbc4bfcc8f12b449, type: 2}
   - {fileID: 11400000, guid: c4faea7970506e640be933d0f2de7446, type: 2}
   - {fileID: 11400000, guid: 48d35f314d13aa544aa0528b2ed9c8aa, type: 2}
-  spawnAreaSize: {x: 11, y: 7}
+  spawnAreaSize: {x: 17, y: 11}
   spawnAreaCenter: {fileID: 0}
   minSpawnDistance: 1.5
   maxSpawnAttempts: 30
   activationDelay: 1
+  wallClearance: 0.7
+  bossTopMargin: 2.5
 --- !u!1 &17967305
 GameObject:
   m_ObjectHideFlags: 0
@@ -1400,11 +1402,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 28ed1322520ab9a4fbc4bfcc8f12b449, type: 2}
   - {fileID: 11400000, guid: c4faea7970506e640be933d0f2de7446, type: 2}
   - {fileID: 11400000, guid: 48d35f314d13aa544aa0528b2ed9c8aa, type: 2}
-  spawnAreaSize: {x: 11, y: 7}
+  spawnAreaSize: {x: 17, y: 11}
   spawnAreaCenter: {fileID: 0}
   minSpawnDistance: 1.5
   maxSpawnAttempts: 30
   activationDelay: 1
+  wallClearance: 0.7
+  bossTopMargin: 2.5
 --- !u!1 &212551837
 GameObject:
   m_ObjectHideFlags: 0
@@ -6576,6 +6580,8 @@ MonoBehaviour:
   minSpawnDistance: 1.5
   maxSpawnAttempts: 30
   activationDelay: 1
+  wallClearance: 0.7
+  bossTopMargin: 2.5
 --- !u!1 &1076431881
 GameObject:
   m_ObjectHideFlags: 0
@@ -9198,11 +9204,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 28ed1322520ab9a4fbc4bfcc8f12b449, type: 2}
   - {fileID: 11400000, guid: c4faea7970506e640be933d0f2de7446, type: 2}
   - {fileID: 11400000, guid: 48d35f314d13aa544aa0528b2ed9c8aa, type: 2}
-  spawnAreaSize: {x: 11, y: 7}
+  spawnAreaSize: {x: 17, y: 11}
   spawnAreaCenter: {fileID: 0}
   minSpawnDistance: 1.5
   maxSpawnAttempts: 30
   activationDelay: 1
+  wallClearance: 0.7
+  bossTopMargin: 2.5
 --- !u!1 &1694974684
 GameObject:
   m_ObjectHideFlags: 0
