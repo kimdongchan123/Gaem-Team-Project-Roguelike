@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class AcceleratingMonster : MonoBehaviour
+public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
 {
     public MonsterData monsterData;
 
@@ -28,6 +28,15 @@ public class AcceleratingMonster : MonoBehaviour
     private Transform playerTransform;
 
     private float attackTimer = 0f;
+
+    // 탄을 쏜 직후 잠깐 공격 애니메이션 재생
+    public float attackAnimationTime = 0.5f;
+    private float lastFireTime = -999f;
+    public bool IsAttacking => Time.time - lastFireTime < attackAnimationTime;
+
+    [Tooltip("공격 애니메이션 시작 후 탄이 나가기까지의 시간 (할퀴는 프레임에 맞춤)")]
+    public float fireDelay = 0.25f;
+    private bool firePending;
 
     private void Start()
     {
@@ -92,6 +101,13 @@ public class AcceleratingMonster : MonoBehaviour
         if (attackTimer >= attackCooldown)
         {
             attackTimer = 0f;
+            lastFireTime = Time.time;
+            firePending = true;
+        }
+
+        if (firePending && Time.time - lastFireTime >= fireDelay)
+        {
+            firePending = false;
             FireFan();
         }
     }

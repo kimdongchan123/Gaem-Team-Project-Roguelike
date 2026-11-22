@@ -8,8 +8,12 @@ public class MonsterSpawner : MonoBehaviour
     public Transform spawnAreaCenter;
     public float minSpawnDistance = 1.5f;
     public int maxSpawnAttempts = 30;
-    [Tooltip("플레이어가 스폰 영역에 들어온 뒤 몬스터가 움직이고 공격하기까지의 대기 시간(초)")]
+    [Tooltip("플레이어가 방에 들어온 뒤(방이 없으면 스폰 영역에 들어온 뒤) 몬스터가 움직이고 공격하기까지의 대기 시간(초)")]
     public float activationDelay = 1f;
+
+    [Header("벽 겹침 방지")]
+    [Tooltip("스폰 위치 주변에 이 반경만큼 벽·문 같은 막힌 콜라이더가 없어야 소환함 (몬스터 몸 크기 정도)")]
+    public float wallClearance = 0.7f;
 
     private readonly List<GameObject> spawnedMonsters = new List<GameObject>();
     private Transform player;
@@ -25,8 +29,21 @@ public class MonsterSpawner : MonoBehaviour
 
     private void Start()
     {
-        if (owningRoom != null) owningRoom.Entered += OnRoomEntered;
+        if (owningRoom != null)
+        {
+            owningRoom.Entered += OnRoomEntered;
+            // 이미 들어와 있는 방이면 바로 활성화 대기 시작
+            if (owningRoom.HasBeenEntered) StartActivationCountdown();
+        }
         SpawnAllOnce();
+    }
+
+    // 방 입장(또는 스폰 영역 진입) 시점부터 activationDelay 뒤에 몬스터를 깨움
+    private void StartActivationCountdown()
+    {
+        if (activated || playerDetected) return;
+        playerDetected = true;
+        activateTime = Time.time + activationDelay;
     }
 
     private void OnDestroy()
@@ -41,6 +58,9 @@ public class MonsterSpawner : MonoBehaviour
             MonsterHealth health = monster != null ? monster.GetComponent<MonsterHealth>() : null;
             if (health != null) health.SetDamageable(true);
         }
+
+        // 방 문턱을 넘는 순간부터 1초 뒤 활성화 (몬스터 근처까지 걸어갈 필요 없음)
+        StartActivationCountdown();
     }
 
     private void Update()
@@ -62,6 +82,12 @@ public class MonsterSpawner : MonoBehaviour
             return;
         }
 
+        // 방에 연결된 스포너는 방 입장 이벤트로만 활성화함 (아래 영역 검사는 방이 없는 스포너용)
+        if (owningRoom != null)
+        {
+            return;
+        }
+
         if (player == null)
         {
             GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
@@ -79,8 +105,7 @@ public class MonsterSpawner : MonoBehaviour
 
         if (Mathf.Abs(offset.x) <= spawnAreaSize.x / 2f && Mathf.Abs(offset.y) <= spawnAreaSize.y / 2f)
         {
-            playerDetected = true;
-            activateTime = Time.time + activationDelay;
+            StartActivationCountdown();
         }
     }
 
@@ -169,20 +194,22 @@ public class MonsterSpawner : MonoBehaviour
     private Vector2 GetNonOverlappingPosition()
     {
         spawnedMonsters.RemoveAll(m => m == null);
+        Physics2D.SyncTransforms();
 
-        Vector2 bestPosition = GetRandomPositionInArea();
-        float bestDistance = GetNearestMonsterDistance(bestPosition);
+        // 벽과 겹치지 않는 후보 중에서 다른 몬스터와 가장 멀리 떨어진 위치를 고름
+        bool foundFree = false;
+        Vector2 bestPosition = GetAreaCenter();
+        float bestDistance = -1f;
 
-        if (bestDistance >= minSpawnDistance)
-        {
-            return bestPosition;
-        }
-
-        for (int i = 1; i < maxSpawnAttempts; i++)
+        for (int i = 0; i < maxSpawnAttempts; i++)
         {
             Vector2 candidate = GetRandomPositionInArea();
-            float nearestDistance = GetNearestMonsterDistance(candidate);
+            if (IsBlockedByWall(candidate))
+            {
+                continue;
+            }
 
+            float nearestDistance = GetNearestMonsterDistance(candidate);
             if (nearestDistance >= minSpawnDistance)
             {
                 return candidate;
@@ -190,13 +217,43 @@ public class MonsterSpawner : MonoBehaviour
 
             if (nearestDistance > bestDistance)
             {
+                foundFree = true;
                 bestDistance = nearestDistance;
                 bestPosition = candidate;
             }
         }
 
-        Debug.LogWarning("[MonsterSpawner] 겹치지 않는 위치를 찾지 못해 가장 여유 있는 위치에 소환합니다. minSpawnDistance를 줄이거나 스폰 영역을 넓혀보세요.");
+        if (!foundFree)
+        {
+            Debug.LogWarning($"[MonsterSpawner] {name}: 벽과 겹치지 않는 위치를 찾지 못해 스폰 영역 중앙에 소환합니다. spawnAreaSize나 wallClearance를 확인하세요.");
+        }
+        else
+        {
+            Debug.LogWarning("[MonsterSpawner] 겹치지 않는 위치를 찾지 못해 가장 여유 있는 위치에 소환합니다. minSpawnDistance를 줄이거나 스폰 영역을 넓혀보세요.");
+        }
         return bestPosition;
+    }
+
+    // 벽·문처럼 막힌(트리거가 아닌) 콜라이더가 주변에 있으면 소환하지 않음
+    private bool IsBlockedByWall(Vector2 position)
+    {
+        int playerLayer = LayerMask.NameToLayer("Player");
+        int monsterLayer = LayerMask.NameToLayer("Monster");
+        foreach (Collider2D hit in Physics2D.OverlapCircleAll(position, wallClearance))
+        {
+            if (hit.isTrigger) continue;
+            int layer = hit.gameObject.layer;
+            if (layer == playerLayer || layer == monsterLayer) continue;
+            return true;
+        }
+        return false;
+    }
+
+    private Vector2 GetAreaCenter()
+    {
+        return spawnAreaCenter != null
+            ? (Vector2)spawnAreaCenter.position
+            : (Vector2)transform.position;
     }
 
     private float GetNearestMonsterDistance(Vector2 position)
@@ -217,12 +274,11 @@ public class MonsterSpawner : MonoBehaviour
 
     private Vector2 GetRandomPositionInArea()
     {
-        Vector2 center = spawnAreaCenter != null
-            ? (Vector2)spawnAreaCenter.position
-            : (Vector2)transform.position;
+        Vector2 center = GetAreaCenter();
 
-        float halfWidth = spawnAreaSize.x / 2f;
-        float halfHeight = spawnAreaSize.y / 2f;
+        // 영역 가장자리에서 몸 크기만큼 안쪽에서만 뽑아 몬스터가 영역 밖(벽 쪽)으로 삐져나오지 않게 함
+        float halfWidth = Mathf.Max(0f, spawnAreaSize.x / 2f - wallClearance);
+        float halfHeight = Mathf.Max(0f, spawnAreaSize.y / 2f - wallClearance);
 
         float randomX = Random.Range(center.x - halfWidth, center.x + halfWidth);
         float randomY = Random.Range(center.y - halfHeight, center.y + halfHeight);

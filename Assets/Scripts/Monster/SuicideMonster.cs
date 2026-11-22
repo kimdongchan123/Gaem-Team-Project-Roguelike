@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class SuicideMonster : MonoBehaviour
+public class SuicideMonster : MonoBehaviour, IMonsterAttackState
 {
     private enum State
     {
@@ -37,6 +37,14 @@ public class SuicideMonster : MonoBehaviour
     private State currentState = State.Chasing;
 
     private float countdownTimer = 0f;
+
+    // 폭발 카운트다운 동안 공격 애니메이션 재생
+    public bool IsAttacking => currentState == State.Countdown;
+
+    // 자폭으로 사라졌는지 (사망 애니메이션 대신 폭발 애니메이션을 남기기 위함)
+    public float ExplodeRange => explodeRange;
+
+    public bool HasExploded => currentState == State.Exploding || currentState == State.Dead;
 
     private bool warningPlayed = false;
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class MonsterRangedAttack : MonoBehaviour
+public class MonsterRangedAttack : MonoBehaviour, IMonsterAttackState
 {
     [Header("References")]
     public Scanner scanner;
@@ -33,6 +33,9 @@ public class MonsterRangedAttack : MonoBehaviour
 
     private bool isAttacking = false;
     private bool isCooldown = false;
+
+    // 애니메이션에서 공격 상태를 확인하기 위함
+    public bool IsAttacking => isAttacking;
 
 
     private void Start()

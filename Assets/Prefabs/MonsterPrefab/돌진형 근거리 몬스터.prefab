@@ -11,9 +11,10 @@ GameObject:
   - component: {fileID: 3873123474683216795}
   - component: {fileID: 4389178260562190546}
   - component: {fileID: -8475610993851086609}
-  - component: {fileID: 966963229092590033}
   - component: {fileID: 7093425343723665389}
   - component: {fileID: 6471523475126341917}
+  - component: {fileID: 6175403968713935376}
+  - component: {fileID: 9151717142266864874}
   m_Layer: 7
   m_Name: "\uB3CC\uC9C4\uD615 \uADFC\uAC70\uB9AC \uBAAC\uC2A4\uD130"
   m_TagString: Untagged
@@ -31,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.3, y: 0.3, z: 0.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -85,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7cd4371a6c7b6674991f59244989bcec, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -114,21 +115,6 @@ MonoBehaviour:
   targets: []
   nearestTarget: {fileID: 0}
   monsterData: {fileID: 11400000, guid: 43db75ad7645c744b8c9b12ddff8921e, type: 2}
---- !u!114 &966963229092590033
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4490553361691909413}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fda349467dbecb24fb7d5133763819f4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonsterChase
-  scanner: {fileID: -8475610993851086609}
-  monsterData: {fileID: 11400000, guid: 43db75ad7645c744b8c9b12ddff8921e, type: 2}
-  moveSpeed: 5
 --- !u!114 &7093425343723665389
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -150,6 +136,7 @@ MonoBehaviour:
   chargeDistance: 10
   chargeCooldown: 3
   approachSpeed: 3
+  hitRadius: 0.8
 --- !u!114 &6471523475126341917
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -165,3 +152,44 @@ MonoBehaviour:
   maxHealth: 3
   isElite: 0
   showDebugLog: 0
+--- !u!95 &6175403968713935376
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4490553361691909413}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3070bd8a965eb3c44928495b5bebe2f7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &9151717142266864874
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4490553361691909413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58cfb7d1938c65643b9af49d054a1474, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterSpriteAnimator
+  spriteFacesLeft: 0
+  moveThreshold: 0.1
+  deathController: {fileID: 9100000, guid: 0df7a14bad8cbe344b51647dd571b370, type: 2}
+  deathDuration: 0.6
+  explodeController: {fileID: 0}
+  explodeDuration: 0.4
+  explosionSpriteWidth: 0.84

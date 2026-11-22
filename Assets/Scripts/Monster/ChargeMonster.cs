@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ChargeMonster : MonoBehaviour
+public class ChargeMonster : MonoBehaviour, IMonsterAttackState
 {
     private enum State
     {
@@ -24,11 +24,17 @@ public class ChargeMonster : MonoBehaviour
 
     public float approachSpeed = 3f;
 
+    [Tooltip("돌진이 끝났을 때 피해를 주는 반경 (몬스터 몸 크기 정도)")]
+    public float hitRadius = 0.8f;
+
     private Transform playerTransform;
 
     private State currentState = State.Idle;
 
     private float stateTimer = 0f;
+
+    // 돌진 준비와 돌진하는 동안 공격 애니메이션 재생
+    public bool IsAttacking => currentState == State.Telegraph || currentState == State.Charging;
 
     private Vector3 chargeEndPosition;
 
@@ -159,9 +165,8 @@ public class ChargeMonster : MonoBehaviour
 
     private void PerformAttack()
     {
-        float attackRange = monsterData != null ? monsterData.attackRange : 1f;
-
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, attackRange, playerLayer);
+        // 감지 거리(attackRange)가 아니라 몸 크기 기준으로 판정해야 멀리서 맞는 느낌이 안 남
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, hitRadius, playerLayer);
         foreach (Collider2D hit in hits)
         {
             PlayerHealth playerHealth = hit.GetComponent<PlayerHealth>();

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class MonsterLaser : MonoBehaviour
+public class MonsterLaser : MonoBehaviour, IMonsterAttackState
 {
     [Header("References")]
     [SerializeField] private Scanner scanner;
@@ -48,6 +48,9 @@ public class MonsterLaser : MonoBehaviour
     }
 
     private State currentState = State.Searching;
+
+    // 조준하는 동안 공격 애니메이션 재생
+    public bool IsAttacking => currentState == State.Aiming;
 
 
     private void Awake()
