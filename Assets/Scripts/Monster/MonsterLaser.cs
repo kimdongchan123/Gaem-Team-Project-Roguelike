@@ -37,6 +37,8 @@ public class MonsterLaser : MonoBehaviour, IMonsterAttackState
 
     private LineRenderer aimLine;
 
+    private MonsterFxSprite[] aimFx;
+
     // 현재 생성된 레이저
     private GameObject currentLaser;
 
@@ -126,6 +128,7 @@ public class MonsterLaser : MonoBehaviour, IMonsterAttackState
             timer = 0f;
 
             currentState = State.Aiming;
+            aimFx = MonsterSkillFx.WizardAim(transform, targetPosition);
 
             UpdateAimLine();
 
@@ -151,6 +154,7 @@ public class MonsterLaser : MonoBehaviour, IMonsterAttackState
         if (timer >= aimDuration)
         {
             FireLaser();
+            ReleaseAimFx();
 
             timer = 1.2f;
 
@@ -250,9 +254,27 @@ public class MonsterLaser : MonoBehaviour, IMonsterAttackState
             targetPosition
         );
 
-        aimLine.enabled = true;
+        // 조준선은 이펙트(MonsterSkillFx)로 표시
+        MonsterSkillFx.UpdateWizardAim(aimFx, startPosition, targetPosition, Mathf.Clamp01(timer / aimDuration));
     }
 
+
+    private void ReleaseAimFx()
+    {
+        if (aimFx == null)
+        {
+            return;
+        }
+
+        foreach (MonsterFxSprite fx in aimFx)
+        {
+            if (fx != null)
+            {
+                fx.Release();
+            }
+        }
+        aimFx = null;
+    }
 
     private void HideAimLine()
     {
@@ -304,10 +326,7 @@ public class MonsterLaser : MonoBehaviour, IMonsterAttackState
         // 새 레이저 생성
         // =====================================================
 
-        CreateLaserVisual(
-            startPosition,
-            endPosition
-        );
+        MonsterSkillFx.WizardBeam(startPosition, targetPosition, laserDirection);
 
 
         // =====================================================

@@ -28,6 +28,8 @@ public class BossData : MonsterData
     public float laserCooldown = 6f;
     [Tooltip("정면(아래) 기준으로 바깥쪽으로 벌어지는 최대 각도. 90 = 수평, 90보다 크면 수평보다 살짝 위까지 쓸어올림")]
     public float laserMaxAngle = 100f;
+    [Tooltip("레이저가 시작되는 각도. 두 눈 사이(미간) 아래에 안전지대를 만듦")]
+    public float laserStartAngle = 8f;
     public float laserLength = 30f;
     public float laserWidth = 0.6f;
 

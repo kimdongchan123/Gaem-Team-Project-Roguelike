@@ -37,6 +37,7 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
     [Tooltip("공격 애니메이션 시작 후 탄이 나가기까지의 시간 (할퀴는 프레임에 맞춤)")]
     public float fireDelay = 0.25f;
     private bool firePending;
+    private float trailTimer;
 
     private void Start()
     {
@@ -91,6 +92,11 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
     private void ApproachPlayer(float distance)
     {
         float speed = GetSpeedForDistance(distance);
+        // 빨라진 상태일 때만 질주 잔상을 남김
+        if (speed > baseSpeed)
+        {
+            MonsterSkillFx.SprintTrail(this, ref trailTimer);
+        }
         transform.position = Vector3.MoveTowards(transform.position, playerTransform.position, speed * Time.deltaTime);
     }
 
@@ -103,6 +109,7 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
             attackTimer = 0f;
             lastFireTime = Time.time;
             firePending = true;
+            MonsterSkillFx.BeastSlash(transform.position, (playerTransform.position - transform.position).normalized);
         }
 
         if (firePending && Time.time - lastFireTime >= fireDelay)
@@ -135,6 +142,7 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
 
             GameObject bullet = Instantiate(monsterData.projectilePrefab, origin, Quaternion.Euler(0f, 0f, currentAngle));
 
+            MonsterSkillFx.BeastClaw(bullet);
             MonsterProjectile projectile = bullet.GetComponent<MonsterProjectile>();
             if (projectile != null)
             {

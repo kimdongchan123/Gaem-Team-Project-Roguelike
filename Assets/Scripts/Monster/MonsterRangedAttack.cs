@@ -190,6 +190,8 @@ public class MonsterRangedAttack : MonoBehaviour, IMonsterAttackState
             : transform.position;
 
 
+        MonsterSkillFx.WraithMuzzle(origin);
+
         // 현재 플레이어 방향
         Vector2 baseDirection =
             (target.position - origin).normalized;
@@ -246,6 +248,8 @@ public class MonsterRangedAttack : MonoBehaviour, IMonsterAttackState
                     )
                 );
 
+
+            MonsterSkillFx.WraithOrb(bullet);
 
             MonsterProjectile projectile =
                 bullet.GetComponent<MonsterProjectile>();

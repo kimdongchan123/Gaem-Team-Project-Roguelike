@@ -32,6 +32,8 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
     private State currentState = State.Idle;
 
     private float stateTimer = 0f;
+    private float trailTimer;
+    private MonsterFxSprite laneFx;
 
     // 돌진 준비와 돌진하는 동안 공격 애니메이션 재생
     public bool IsAttacking => currentState == State.Telegraph || currentState == State.Charging;
@@ -91,6 +93,7 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
             Debug.Log("[ChargeMonster] 감지됨 -> Telegraph 진입");
             currentState = State.Telegraph;
             stateTimer = 0f;
+            laneFx = MonsterSkillFx.ChargeLane(transform);
             return;
         }
 
@@ -111,8 +114,17 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
     {
         stateTimer += Time.deltaTime;
 
+        if (scanner.nearestTarget != null)
+        {
+            MonsterSkillFx.UpdateChargeLane(laneFx, transform.position, scanner.nearestTarget.position, chargeDistance, hitRadius * 2f);
+        }
+
         if (stateTimer >= telegraphDuration)
         {
+            if (laneFx != null)
+            {
+                laneFx.Release();
+            }
             LockChargeTarget();
             Debug.Log("[ChargeMonster] Charging 진입, 목표 좌표: " + chargeEndPosition + ", 내 위치: " + transform.position);
             currentState = State.Charging;
@@ -146,6 +158,7 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
         transform.position = Vector3.MoveTowards(transform.position, chargeEndPosition, speed * Time.deltaTime);
 
         chargeElapsedTime += Time.deltaTime;
+        MonsterSkillFx.ChargeTrail(this, ref trailTimer);
 
         bool reachedByDistance = Vector3.Distance(transform.position, chargeEndPosition) < 0.2f;
         bool reachedByTimeout = chargeElapsedTime >= chargeMaxDuration;
@@ -153,6 +166,7 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
         if (reachedByDistance || reachedByTimeout)
         {
             PerformAttack();
+            MonsterSkillFx.ChargeImpact(transform.position, hitRadius);
             currentState = State.Cooldown;
             stateTimer = 0f;
 

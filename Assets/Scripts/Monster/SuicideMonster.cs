@@ -37,6 +37,8 @@ public class SuicideMonster : MonoBehaviour, IMonsterAttackState
     private State currentState = State.Chasing;
 
     private float countdownTimer = 0f;
+    private float emberTimer;
+    private MonsterFxSprite[] warningFx;
 
     // 폭발 카운트다운 동안 공격 애니메이션 재생
     public bool IsAttacking => currentState == State.Countdown;
@@ -109,6 +111,7 @@ public class SuicideMonster : MonoBehaviour, IMonsterAttackState
     {
         currentState = State.Countdown;
         countdownTimer = 0f;
+        warningFx = MonsterSkillFx.BombWarning(transform, explodeRange);
 
         if (explosionIndicatorPrefab != null)
         {
@@ -121,6 +124,7 @@ public class SuicideMonster : MonoBehaviour, IMonsterAttackState
     {
         countdownTimer += Time.deltaTime;
         float progress = Mathf.Clamp01(countdownTimer / countdownDuration);
+        MonsterSkillFx.UpdateBombWarning(warningFx, transform, explodeRange, progress, ref emberTimer);
 
         if (spriteRenderer != null)
         {
@@ -140,6 +144,7 @@ public class SuicideMonster : MonoBehaviour, IMonsterAttackState
     private void Explode()
     {
         currentState = State.Exploding;
+        MonsterSkillFx.BombExplosion(transform.position, explodeRange);
 
         if (explosionEffectPrefab != null)
         {

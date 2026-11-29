@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 2361132700581019492}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.25, y: 0.05, z: 0}
+  m_LocalPosition: {x: -0.073, y: 0.27, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -44,6 +44,8 @@ GameObject:
   - component: {fileID: 22144968634140477}
   - component: {fileID: 6006213009106151618}
   - component: {fileID: 7644650213148132580}
+  - component: {fileID: 5795263356889927897}
+  - component: {fileID: 847249248540786813}
   m_Layer: 7
   m_Name: "\uBCF4\uC2A4"
   m_TagString: Untagged
@@ -117,7 +119,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 286827ac3b4ca4a4886eb46a7c3685ea, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -162,11 +164,17 @@ MonoBehaviour:
   playerLayer:
     serializedVersion: 2
     m_Bits: 64
-  warningColor: {r: 1, g: 0, b: 0, a: 0.3}
-  strikeColor: {r: 1, g: 0.3, b: 0.3, a: 0.8}
-  laserColor: {r: 1, g: 0.1, b: 0.1, a: 0.9}
-  aimLineWidth: 0.05
-  eyeGlowSize: 0.3
+  beamSprites:
+  - {fileID: 21300000, guid: 2e2ccad3cc936e7468dc64cf875d8e10, type: 3}
+  - {fileID: 21300000, guid: 63ab30eb33fc4c145a64716d48372390, type: 3}
+  - {fileID: 21300000, guid: b1bb112d5bba6d447b1dd9a4f3055633, type: 3}
+  - {fileID: 21300000, guid: f551ac45d0d43de458ce6c353e149cd1, type: 3}
+  - {fileID: 21300000, guid: 58df5830705f92b4e92d179d1c30f9f9, type: 3}
+  - {fileID: 21300000, guid: 89798e4897f5af44a9d3e81c45b80508, type: 3}
+  - {fileID: 21300000, guid: da091bf9cc340054281251e248e41073, type: 3}
+  bandSprite: {fileID: 21300000, guid: 4a0507e366eca9b4c9a8cbd368cff4a1, type: 3}
+  aimBeamWidth: 1
+  slamStrikeDuration: 0.3
 --- !u!114 &7644650213148132580
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -180,12 +188,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterHealthBar
   barSize: {x: 2.4, y: 0.25}
-  heightOffset: 0.25
+  heightOffset: -0.2
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.7}
   fullColor: {r: 0.3, g: 0.9, b: 0.3, a: 1}
   emptyColor: {r: 0.9, g: 0.2, b: 0.2, a: 1}
   sortingOrderOffset: 1
   hideWhenFull: 0
+--- !u!95 &5795263356889927897
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3078782890581381069}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: cc538c36ee557c24098cb7a9f903e64e, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &847249248540786813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3078782890581381069}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58cfb7d1938c65643b9af49d054a1474, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterSpriteAnimator
+  spriteFacesLeft: 1
+  facePlayer: 0
+  moveThreshold: 0.1
+  deathController: {fileID: 9100000, guid: f38177f23509b45469d9edd9537aac83, type: 2}
+  deathDuration: 1.4
+  explodeController: {fileID: 0}
+  explodeDuration: 0.4
+  explosionSpriteWidth: 0.84
 --- !u!1 &7768416760477068384
 GameObject:
   m_ObjectHideFlags: 0
@@ -211,7 +261,7 @@ Transform:
   m_GameObject: {fileID: 7768416760477068384}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.25, y: 0.05, z: 0}
+  m_LocalPosition: {x: 0.073, y: 0.27, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

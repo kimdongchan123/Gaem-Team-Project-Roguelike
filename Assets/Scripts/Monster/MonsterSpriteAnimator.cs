@@ -8,6 +8,9 @@ public class MonsterSpriteAnimator : MonoBehaviour
     [Tooltip("원본 그림이 왼쪽을 보고 있으면 체크")]
     public bool spriteFacesLeft = true;
 
+    [Tooltip("플레이어 쪽으로 좌우를 뒤집을지 (정면을 보는 보스는 끔)")]
+    public bool facePlayer = true;
+
     [Tooltip("이 속도(초당 거리) 이상으로 움직이면 이동 애니메이션 재생")]
     public float moveThreshold = 0.1f;
 
@@ -83,6 +86,11 @@ public class MonsterSpriteAnimator : MonoBehaviour
             animator.SetBool(IsMovingHash, moveHoldTimer > 0f);
         }
 
+        if (!facePlayer)
+        {
+            return;
+        }
+
         if (player == null)
         {
             GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
@@ -111,7 +119,7 @@ public class MonsterSpriteAnimator : MonoBehaviour
 
         if (health != null && health.IsDead && deathController != null)
         {
-            SpawnEffect(" Death", deathController, deathDuration, Vector3.one);
+            SpawnEffect(" Death", deathController, deathDuration, transform.lossyScale);
         }
         else if (suicideMonster != null && suicideMonster.HasExploded && explodeController != null)
         {

@@ -18,11 +18,13 @@ public class BossMonster : MonoBehaviour
     [SerializeField] private LayerMask playerLayer;
 
     [Header("Visual")]
-    [SerializeField] private Color warningColor = new Color(1f, 0f, 0f, 0.3f);
-    [SerializeField] private Color strikeColor = new Color(1f, 0.3f, 0.3f, 0.8f);
-    [SerializeField] private Color laserColor = new Color(1f, 0.1f, 0.1f, 0.9f);
-    [SerializeField] private float aimLineWidth = 0.05f;
-    [SerializeField] private float eyeGlowSize = 0.3f;
+    [Tooltip("빔 그림 7장. 0~2 조준선(점점 굵어짐), 3 발사 시작, 4~5 최대, 6 소멸")]
+    [SerializeField] private Sprite[] beamSprites;
+    [Tooltip("지면 내려치기 범위를 채우는 띠 그림")]
+    [SerializeField] private Sprite bandSprite;
+    [Tooltip("조준선 그림의 전체 폭 (실제 선은 이 폭의 일부만 차지함)")]
+    [SerializeField] private float aimBeamWidth = 1f;
+    [SerializeField] private float slamStrikeDuration = 0.3f;
 
     private enum Pattern
     {
@@ -30,8 +32,19 @@ public class BossMonster : MonoBehaviour
         EyeLaser
     }
 
-    private static Sprite pixelSprite;
-    private static Sprite circleSprite;
+    // Animator의 BossState 파라미터 값
+    private enum BossState
+    {
+        Idle,
+        SlamCharge,
+        SlamStrike,
+        LaserCharge,
+        LaserFire
+    }
+
+    private static readonly int BossStateHash = Animator.StringToHash("BossState");
+
+    private Animator animator;
 
     private Transform playerTransform;
     private PlayerHealth playerHealth;
@@ -46,6 +59,7 @@ public class BossMonster : MonoBehaviour
     private void Awake()
     {
         bossSprite = GetComponentInChildren<SpriteRenderer>();
+        animator = GetComponent<Animator>();
 
         // 스포너 없이 씬에 직접 배치해도 데이터 체력(30)이 적용되도록 함
         MonsterHealth health = GetComponent<MonsterHealth>();
@@ -137,6 +151,7 @@ public class BossMonster : MonoBehaviour
     {
         isAttacking = true;
         slamReadyTime = Time.time + bossData.slamCooldown;
+        SetState(BossState.SlamCharge);
 
         float[] offsets = bossData.slamStripOffsets;
         float width = bossData.slamStripWidth;
@@ -145,19 +160,22 @@ public class BossMonster : MonoBehaviour
         // 경고 시점의 위치를 고정해서 같은 위치에 내려찍음
         Vector2[] stripTops = new Vector2[offsets.Length];
         GameObject[] fills = new GameObject[offsets.Length];
+        GameObject[] beams = new GameObject[offsets.Length];
         for (int i = 0; i < offsets.Length; i++)
         {
             stripTops[i] = (Vector2)transform.position + new Vector2(offsets[i], -bossData.slamStripTopOffset);
 
             // 바닥 경고는 플레이어/보스보다 아래에 그림
-            GameObject warning = CreateVisual("Slam Warning", GetPixelSprite(), warningColor, -2);
-            warning.transform.position = stripTops[i];
-            warning.transform.localScale = new Vector3(width, length, 1f);
+            GameObject warning = CreateVisual("Slam Warning", bandSprite, new Color(1f, 1f, 1f, 0.35f), -3);
+            PlaceBeam(warning, stripTops[i], Vector2.down, width, length);
 
             // 안쪽이 위에서 아래로 차오르면서 내려찍는 타이밍을 알려줌
-            fills[i] = CreateVisual("Slam Fill", GetPixelSprite(), warningColor, -1);
-            fills[i].transform.position = stripTops[i];
-            fills[i].transform.localScale = new Vector3(width, 0f, 1f);
+            fills[i] = CreateVisual("Slam Fill", bandSprite, new Color(1f, 1f, 1f, 0.5f), -2);
+            PlaceBeam(fills[i], stripTops[i], Vector2.down, width, 0f);
+
+            // 줄 가운데의 조준선이 점점 굵어지다가 내려찍는 순간 빔으로 바뀜
+            beams[i] = CreateVisual("Slam Beam", beamSprites[0], Color.white, -1);
+            PlaceBeam(beams[i], stripTops[i], Vector2.down, width, length);
         }
 
         float timer = 0f;
@@ -165,9 +183,10 @@ public class BossMonster : MonoBehaviour
         {
             timer += Time.deltaTime;
             float progress = Mathf.Clamp01(timer / bossData.slamWarningTime);
-            foreach (GameObject fill in fills)
+            for (int i = 0; i < offsets.Length; i++)
             {
-                fill.transform.localScale = new Vector3(width, length * progress, 1f);
+                PlaceBeam(fills[i], stripTops[i], Vector2.down, width, length * progress);
+                SetBeamSprite(beams[i], GetAimFrame(progress));
             }
             yield return null;
         }
@@ -177,11 +196,22 @@ public class BossMonster : MonoBehaviour
         for (int i = 0; i < offsets.Length; i++)
         {
             hits.AddRange(Physics2D.OverlapBoxAll(stripTops[i] + Vector2.down * (length * 0.5f), size, 0f, playerLayer));
-            fills[i].GetComponent<SpriteRenderer>().color = strikeColor;
-            fills[i].transform.localScale = new Vector3(width, length, 1f);
         }
+        SetState(BossState.SlamStrike);
         DamagePlayers(hits);
-        yield return new WaitForSeconds(0.15f);
+
+        // 발사 시작 → 최대 → 소멸. 피해는 위에서 한 번만 주고 여기는 연출만 함
+        timer = 0f;
+        while (timer < slamStrikeDuration)
+        {
+            int frame = Mathf.Min(3 + (int)(timer / slamStrikeDuration * 4f), 6);
+            foreach (GameObject beam in beams)
+            {
+                SetBeamSprite(beam, frame);
+            }
+            timer += Time.deltaTime;
+            yield return null;
+        }
 
         ClearVisuals();
         FinishPattern();
@@ -195,33 +225,26 @@ public class BossMonster : MonoBehaviour
     {
         isAttacking = true;
         laserReadyTime = Time.time + bossData.laserCooldown;
+        SetState(BossState.LaserCharge);
 
-        // 눈에 붉은 안광 점등
-        GameObject leftGlow = CreateVisual("Left Eye Glow", GetCircleSprite(), laserColor, 3);
-        GameObject rightGlow = CreateVisual("Right Eye Glow", GetCircleSprite(), laserColor, 3);
-        leftGlow.transform.localScale = Vector3.one * eyeGlowSize;
-        rightGlow.transform.localScale = Vector3.one * eyeGlowSize;
+        GameObject leftBeam = CreateVisual("Left Laser", beamSprites[0], Color.white, 2);
+        GameObject rightBeam = CreateVisual("Right Laser", beamSprites[0], Color.white, 2);
+        float startAngle = bossData.laserStartAngle;
 
-        GameObject leftBeam = CreateVisual("Left Laser", GetPixelSprite(), laserColor, 2);
-        GameObject rightBeam = CreateVisual("Right Laser", GetPixelSprite(), laserColor, 2);
-
-        // 선딜레이: 눈앞 정면에 얇은 조준선 2개
-        Color aimColor = new Color(laserColor.r, laserColor.g, laserColor.b, 0.5f);
-        leftBeam.GetComponent<SpriteRenderer>().color = aimColor;
-        rightBeam.GetComponent<SpriteRenderer>().color = aimColor;
-
+        // 선딜레이: 조준선 2개가 점점 굵어짐 (실제 발사가 시작되는 방향을 가리킴)
         float timer = 0f;
         while (timer < bossData.laserWarningTime)
         {
             timer += Time.deltaTime;
-            UpdateEyeGlow(leftGlow, rightGlow);
-            UpdateBeam(leftBeam, GetLeftEyePosition(), GetBeamDirection(0f, -1f), aimLineWidth);
-            UpdateBeam(rightBeam, GetRightEyePosition(), GetBeamDirection(0f, 1f), aimLineWidth);
+            int frame = GetAimFrame(timer / bossData.laserWarningTime);
+            SetBeamSprite(leftBeam, frame);
+            SetBeamSprite(rightBeam, frame);
+            PlaceBeam(leftBeam, GetLeftEyePosition(), GetBeamDirection(startAngle, -1f), aimBeamWidth, bossData.laserLength);
+            PlaceBeam(rightBeam, GetRightEyePosition(), GetBeamDirection(startAngle, 1f), aimBeamWidth, bossData.laserLength);
             yield return null;
         }
 
-        leftBeam.GetComponent<SpriteRenderer>().color = laserColor;
-        rightBeam.GetComponent<SpriteRenderer>().color = laserColor;
+        SetState(BossState.LaserFire);
         hitPlayers.Clear();
 
         // 판정: 중앙에서 바깥쪽으로 서서히 벌어지는 레이저. 미간 사이와 맵 양 끝 구석은 안전지대
@@ -229,9 +252,11 @@ public class BossMonster : MonoBehaviour
         while (timer < bossData.laserSweepDuration)
         {
             timer += Time.deltaTime;
-            float angle = Mathf.Lerp(0f, bossData.laserMaxAngle, Mathf.Clamp01(timer / bossData.laserSweepDuration));
+            float angle = Mathf.Lerp(startAngle, bossData.laserMaxAngle, Mathf.Clamp01(timer / bossData.laserSweepDuration));
 
-            UpdateEyeGlow(leftGlow, rightGlow);
+            int frame = GetFireFrame(timer, bossData.laserSweepDuration);
+            SetBeamSprite(leftBeam, frame);
+            SetBeamSprite(rightBeam, frame);
             FireBeam(leftBeam, GetLeftEyePosition(), GetBeamDirection(angle, -1f));
             FireBeam(rightBeam, GetRightEyePosition(), GetBeamDirection(angle, 1f));
             yield return null;
@@ -241,9 +266,35 @@ public class BossMonster : MonoBehaviour
         FinishPattern();
     }
 
+    private static int GetAimFrame(float progress)
+    {
+        return Mathf.Clamp((int)(progress * 3f), 0, 2);
+    }
+
+    // 처음과 끝은 얇은 빔, 중간은 굵은 빔 두 장을 번갈아 보여줘서 떨리는 느낌을 줌
+    private static int GetFireFrame(float time, float duration)
+    {
+        if (time < 0.08f) return 3;
+        if (time > duration - 0.08f) return 6;
+        return 4 + (int)(time / 0.06f) % 2;
+    }
+
+    private void SetBeamSprite(GameObject beam, int frame)
+    {
+        beam.GetComponent<SpriteRenderer>().sprite = beamSprites[frame];
+    }
+
+    private void SetState(BossState state)
+    {
+        if (animator != null && animator.runtimeAnimatorController != null && animator.isActiveAndEnabled)
+        {
+            animator.SetInteger(BossStateHash, (int)state);
+        }
+    }
+
     private void FireBeam(GameObject beam, Vector2 origin, Vector2 direction)
     {
-        float rotation = UpdateBeam(beam, origin, direction, bossData.laserWidth);
+        float rotation = PlaceBeam(beam, origin, direction, bossData.laserWidth, bossData.laserLength);
         Vector2 center = origin + direction * (bossData.laserLength * 0.5f);
         Vector2 size = new Vector2(bossData.laserWidth, bossData.laserLength);
 
@@ -259,19 +310,14 @@ public class BossMonster : MonoBehaviour
     }
 
     // 스프라이트 피벗이 위쪽 가운데라서 원점(눈)에서 direction 방향으로 길게 뻗음
-    private float UpdateBeam(GameObject beam, Vector2 origin, Vector2 direction, float width)
+    private static float PlaceBeam(GameObject beam, Vector2 origin, Vector2 direction, float width, float length)
     {
         float rotation = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 90f;
+        Vector2 spriteSize = beam.GetComponent<SpriteRenderer>().sprite.bounds.size;
         beam.transform.position = origin;
         beam.transform.rotation = Quaternion.Euler(0f, 0f, rotation);
-        beam.transform.localScale = new Vector3(width, bossData.laserLength, 1f);
+        beam.transform.localScale = new Vector3(width / spriteSize.x, length / spriteSize.y, 1f);
         return rotation;
-    }
-
-    private void UpdateEyeGlow(GameObject leftGlow, GameObject rightGlow)
-    {
-        leftGlow.transform.position = GetLeftEyePosition();
-        rightGlow.transform.position = GetRightEyePosition();
     }
 
     // 정면(아래)에서 side 방향(-1 왼쪽, 1 오른쪽)으로 angle만큼 벌어진 방향
@@ -304,11 +350,13 @@ public class BossMonster : MonoBehaviour
     {
         StopAllCoroutines();
         ClearVisuals();
+        SetState(BossState.Idle);
         isAttacking = false;
     }
 
     private void FinishPattern()
     {
+        SetState(BossState.Idle);
         isAttacking = false;
         nextPatternTime = Time.time + bossData.patternInterval;
     }
@@ -367,40 +415,6 @@ public class BossMonster : MonoBehaviour
     private void OnDestroy()
     {
         ClearVisuals();
-    }
-
-    private static Sprite GetPixelSprite()
-    {
-        if (pixelSprite == null)
-        {
-            Texture2D texture = new Texture2D(1, 1);
-            texture.SetPixel(0, 0, Color.white);
-            texture.Apply();
-            pixelSprite = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 1f), 1f);
-        }
-        return pixelSprite;
-    }
-
-    // 지름 1 유닛짜리 원
-    private static Sprite GetCircleSprite()
-    {
-        if (circleSprite == null)
-        {
-            const int size = 64;
-            Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            float radius = size * 0.5f;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(radius, radius));
-                    texture.SetPixel(x, y, distance <= radius ? Color.white : Color.clear);
-                }
-            }
-            texture.Apply();
-            circleSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-        }
-        return circleSprite;
     }
 
     private void OnDrawGizmosSelected()
