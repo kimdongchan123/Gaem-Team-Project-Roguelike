@@ -23,6 +23,7 @@ public class PlayerWeaponController : MonoBehaviour
     private PlayerStats stats;
     private PlayerRunSession session;
     private PlayerMovement movement;
+    private PlayerGraphics graphics;
     private WeaponData equippedWeapon;
     private IReadOnlyList<WeaponData> WeaponList => inventory != null ? inventory.Weapons : weapons;
     private float AttackMultiplier => stats != null ? stats.AttackMultiplier : attackPowerMultiplier;
@@ -71,6 +72,7 @@ public class PlayerWeaponController : MonoBehaviour
         stats = GetComponent<PlayerStats>();
         session = GetComponent<PlayerRunSession>();
         movement = GetComponent<PlayerMovement>();
+        graphics = GetComponent<PlayerGraphics>();
         if (inventory != null)
         {
             inventory.Changed += SyncInventory;
@@ -164,6 +166,9 @@ public class PlayerWeaponController : MonoBehaviour
         {
             FireProjectiles(weapon, targetPosition);
         }
+
+        if (graphics == null) graphics = GetComponent<PlayerGraphics>();
+        if (graphics != null) graphics.PlayAttackEffect(weapon.WeaponName);
 
         nextAttackTime = Time.time + weapon.AttackDelay;
         return true;
