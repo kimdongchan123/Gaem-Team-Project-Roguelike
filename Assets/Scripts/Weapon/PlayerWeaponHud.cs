@@ -59,6 +59,11 @@ public class PlayerWeaponHud : MonoBehaviour
     {
         if (canvasObject != null)
         {
+            if (HudController.Instance != null)
+            {
+                if (canvasObject.activeSelf) canvasObject.SetActive(false);
+                return;
+            }
             canvasObject.SetActive(session == null || session.CanMove);
             Refresh();
         }

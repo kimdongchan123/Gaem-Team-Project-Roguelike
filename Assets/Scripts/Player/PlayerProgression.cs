@@ -10,10 +10,13 @@ public class PlayerProgressionData
     public int crystals;
     public int[] levels = new int[6];
     public bool inventoryInitialized;
+    public int layoutVersion;
     public List<string> weaponIds = new List<string>();
     public List<string> storedWeaponIds = new List<string>();
     public List<string> consumableIds = new List<string>();
     public List<string> storedConsumableIds = new List<string>();
+    public List<string> bagSlotLayout = new List<string>();
+    public List<string> storageSlotLayout = new List<string>();
 }
 
 // Storage is injected so automated tests never change the player's real save.
@@ -36,6 +39,8 @@ public class PlayerProgression
         if (Data.storedWeaponIds == null) Data.storedWeaponIds = new List<string>();
         if (Data.consumableIds == null) Data.consumableIds = new List<string>();
         if (Data.storedConsumableIds == null) Data.storedConsumableIds = new List<string>();
+        if (Data.bagSlotLayout == null) Data.bagSlotLayout = new List<string>();
+        if (Data.storageSlotLayout == null) Data.storageSlotLayout = new List<string>();
     }
 
     public bool TryUpgrade(PlayerUpgrade upgrade)

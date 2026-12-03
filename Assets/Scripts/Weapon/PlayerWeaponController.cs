@@ -99,9 +99,25 @@ public class PlayerWeaponController : MonoBehaviour
 
     private void TrySwitchWeapon()
     {
-        if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame) SwitchWeapon(1);
-        else if (Mouse.current != null && Mathf.Abs(Mouse.current.scroll.y.ReadValue()) > 0f)
-            SwitchWeapon(Mouse.current.scroll.y.ReadValue() > 0f ? 1 : -1);
+        bool qPressed = Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame;
+        bool hudManagesWheel = HudController.Instance != null;
+        float scrollY = !hudManagesWheel && Mouse.current != null ? Mouse.current.scroll.y.ReadValue() : 0f;
+        if (!qPressed && Mathf.Abs(scrollY) <= 0f)
+        {
+            return;
+        }
+
+        if (HudController.Instance != null && HudController.Instance.HasSelectedConsumable)
+        {
+            HudController.Instance.ClearConsumableSelection();
+            if (WeaponCount <= 1)
+            {
+                return;
+            }
+        }
+
+        if (qPressed) SwitchWeapon(1);
+        else SwitchWeapon(scrollY > 0f ? 1 : -1);
     }
 
     public bool SwitchWeapon(int direction)
@@ -131,6 +147,11 @@ public class PlayerWeaponController : MonoBehaviour
 
     private void TryAttack()
     {
+        if (HudController.Instance != null && HudController.Instance.ShouldSuppressWeaponAttack())
+        {
+            return;
+        }
+
         if (Mouse.current == null || !Mouse.current.leftButton.isPressed)
         {
             return;

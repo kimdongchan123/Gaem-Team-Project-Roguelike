@@ -11,5 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 21f69d0c33144d65b019e247224ed9cf, type: 3}
   m_Name: PlayerUITheme
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   koreanFont: {fileID: 12800000, guid: ce740ea541fc9e848bcbb9e4f7672777, type: 3}
+  ak47Sprite: {fileID: 21300000, guid: d77823892756a754e824986f89ab2b55, type: 3}
+  axeSprite: {fileID: 21300000, guid: d909a729493f2e14195b6add6a1c7891, type: 3}
