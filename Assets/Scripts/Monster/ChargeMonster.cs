@@ -107,7 +107,7 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
             return;
         }
 
-        transform.position = Vector3.MoveTowards(transform.position, playerTransform.position, approachSpeed * Time.deltaTime);
+        MonsterMovement.MoveTowards(transform, playerTransform.position, approachSpeed * Time.deltaTime);
     }
 
     private void UpdateTelegraph()
@@ -155,7 +155,7 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
     {
         float speed = monsterData != null ? monsterData.moveSpeed : 5f;
 
-        transform.position = Vector3.MoveTowards(transform.position, chargeEndPosition, speed * Time.deltaTime);
+        MonsterMovement.MoveTowards(transform, chargeEndPosition, speed * Time.deltaTime);
 
         chargeElapsedTime += Time.deltaTime;
         MonsterSkillFx.ChargeTrail(this, ref trailTimer);

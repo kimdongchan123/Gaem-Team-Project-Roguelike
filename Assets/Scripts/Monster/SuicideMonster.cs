@@ -104,7 +104,7 @@ public class SuicideMonster : MonoBehaviour, IMonsterAttackState
             return;
         }
 
-        transform.position = Vector3.MoveTowards(transform.position, target, chaseSpeed * Time.deltaTime);
+        MonsterMovement.MoveTowards(transform, target, chaseSpeed * Time.deltaTime);
     }
 
     private void EnterCountdown()

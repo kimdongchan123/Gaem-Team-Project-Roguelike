@@ -41,6 +41,6 @@ public class MonsterChase : MonoBehaviour
             return;
         }
 
-        transform.position = Vector2.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
+        MonsterMovement.MoveTowards(transform, target.position, moveSpeed * Time.deltaTime);
     }
 }

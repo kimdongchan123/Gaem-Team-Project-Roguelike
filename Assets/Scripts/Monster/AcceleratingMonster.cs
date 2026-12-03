@@ -97,7 +97,7 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
         {
             MonsterSkillFx.SprintTrail(this, ref trailTimer);
         }
-        transform.position = Vector3.MoveTowards(transform.position, playerTransform.position, speed * Time.deltaTime);
+        MonsterMovement.MoveTowards(transform, playerTransform.position, speed * Time.deltaTime);
     }
 
     private void UpdateAttack()

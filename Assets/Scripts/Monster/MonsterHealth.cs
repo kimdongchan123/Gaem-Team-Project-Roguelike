@@ -84,7 +84,34 @@ public class MonsterHealth : MonoBehaviour
             attacker.RecordKill(isElite);
             WorldPickup.SpawnCrystals(isElite ? 3 : 1, transform.position);
         }
+        PlayDeathSound();
         Destroy(gameObject);
+    }
+
+    private const string DeathSoundPath = "Sounds/몬스터 사망 사운드";
+    private const float DeathSoundVolume = 1f;
+    private static AudioClip deathSound;
+
+    // 몬스터는 바로 삭제되므로 소리가 끊기지 않게 별도 오브젝트에서 재생 (2D 소리라 카메라 거리와 무관)
+    private void PlayDeathSound()
+    {
+        if (deathSound == null)
+        {
+            deathSound = Resources.Load<AudioClip>(DeathSoundPath);
+            if (deathSound == null)
+            {
+                return;
+            }
+            // 첫 처치 때 소리가 늦게 나지 않도록 미리 읽어둠 (임포트 설정의 Preload가 꺼져 있음)
+            deathSound.LoadAudioData();
+        }
+
+        AudioSource source = new GameObject("Monster Death Sound").AddComponent<AudioSource>();
+        source.transform.position = transform.position;
+        source.spatialBlend = 0f;
+        source.playOnAwake = false;
+        source.PlayOneShot(deathSound, DeathSoundVolume);
+        Destroy(source.gameObject, deathSound.length + 0.1f);
     }
 
     private void Log(string message)

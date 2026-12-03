@@ -193,12 +193,7 @@ public class MonsterLaser : MonoBehaviour, IMonsterAttackState
             return;
         }
 
-        transform.position =
-            Vector3.MoveTowards(
-                transform.position,
-                playerTransform.position,
-                approachSpeed * Time.deltaTime
-            );
+        MonsterMovement.MoveTowards(transform, playerTransform.position, approachSpeed * Time.deltaTime);
     }
 
 
