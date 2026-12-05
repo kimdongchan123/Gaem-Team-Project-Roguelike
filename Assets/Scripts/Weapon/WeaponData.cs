@@ -9,6 +9,7 @@ public class WeaponData : ScriptableObject
     [SerializeField] private WeaponGrade weaponGrade = WeaponGrade.Normal;
     [SerializeField] private WeaponAttackType attackType = WeaponAttackType.StraightProjectile;
     [SerializeField] private bool isMagicWeapon;
+    [SerializeField] private Sprite weaponSprite;
 
     [Header("Attack")]
     [SerializeField] private int damage = 1;
@@ -38,6 +39,7 @@ public class WeaponData : ScriptableObject
     public WeaponGrade WeaponGrade => weaponGrade;
     public WeaponAttackType AttackType => attackType;
     public bool IsMagicWeapon => isMagicWeapon;
+    public Sprite WeaponSprite => weaponSprite;
     public int Damage => Mathf.Max(1, damage);
     public float AttackDelay => Mathf.Max(0.02f, attackDelay);
     public float ProjectileSpeed => Mathf.Max(0f, projectileSpeed);

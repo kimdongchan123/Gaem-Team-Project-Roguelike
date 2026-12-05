@@ -20,17 +20,30 @@ public class PlayerMenuUI : MonoBehaviour
     private PlayerRunState previousState;
     private bool inventoryView, storageView;
     private bool lobbyPanelOpen;
-    public bool IsLobbyPanelOpen => lobbyPanelOpen && session != null && session.State == PlayerRunState.Lobby;
+    public bool IsLobbyPanelOpen => session != null && session.State == PlayerRunState.Lobby &&
+        (lobbyPanelOpen || (HudController.Instance != null && HudController.Instance.IsUpgradeModalOpen));
 
     public void OpenLobbyUpgrades()
     {
         if (session == null || session.State != PlayerRunState.Lobby) return;
+        if (HudController.Instance != null)
+        {
+            lobbyPanelOpen = false;
+            HudController.Instance.OpenUpgradePanel();
+            return;
+        }
         lobbyPanelOpen = true; inventoryView = storageView = false;
         session.SetMenuOpen(true); Rebuild();
     }
 
     public void CloseLobbyUpgrades()
     {
+        if (HudController.Instance != null && HudController.Instance.IsUpgradeModalOpen)
+        {
+            lobbyPanelOpen = false;
+            HudController.Instance.CloseUpgradePanel();
+            return;
+        }
         if (!lobbyPanelOpen) return;
         lobbyPanelOpen = false; inventoryView = false;
         session.SetMenuOpen(false); Rebuild();
@@ -69,20 +82,24 @@ public class PlayerMenuUI : MonoBehaviour
     private void Update()
     {
         if (canvas == null) return;
+        bool usingHudController = HudController.Instance != null;
         if (previousState != session.State)
         {
             previousState = session.State; inventoryView = storageView = lobbyPanelOpen = false; page = 0; Rebuild();
         }
-        if (session.State == PlayerRunState.Lobby && lobbyPanelOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (!usingHudController)
         {
-            CloseLobbyUpgrades();
-        }
-        else if ((session.State == PlayerRunState.Running || (session.UsesSceneFlow && session.State == PlayerRunState.Lobby)) &&
-            (!session.MenuOpen || inventoryView) && Keyboard.current != null &&
-            (Keyboard.current.iKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame))
-        {
-            inventoryView = !inventoryView; storageView = false; page = 0;
-            session.SetMenuOpen(inventoryView); Rebuild();
+            if (session.State == PlayerRunState.Lobby && lobbyPanelOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                CloseLobbyUpgrades();
+            }
+            else if ((session.State == PlayerRunState.Running || (session.UsesSceneFlow && session.State == PlayerRunState.Lobby)) &&
+                (!session.MenuOpen || inventoryView) && Keyboard.current != null &&
+                (Keyboard.current.iKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame))
+            {
+                inventoryView = !inventoryView; storageView = false; page = 0;
+                session.SetMenuOpen(inventoryView); Rebuild();
+            }
         }
         bool showAim = session.CanAct && Mouse.current != null && Application.isFocused;
         reticle.gameObject.SetActive(showAim); Cursor.visible = !showAim;
@@ -91,6 +108,12 @@ public class PlayerMenuUI : MonoBehaviour
             RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)canvas.transform,
                 Mouse.current.position.ReadValue(),null,out Vector2 point);
             reticle.anchoredPosition = point;
+        }
+        if (usingHudController)
+        {
+            if (runText.gameObject.activeSelf) runText.gameObject.SetActive(false);
+            if (pickupText.gameObject.activeSelf) pickupText.gameObject.SetActive(false);
+            return;
         }
         runText.text = session.State == PlayerRunState.Running ? $"{session.Floor}층 · {session.Location}\n크리스탈 +{session.RunCrystals} · 일반 {session.NormalKills} / 엘리트 {session.EliteKills}\nI 가방 · E 줍기\nQ / 휠 무기 교체" : session.UsesSceneFlow ? "로비\nE NPC / 던전 입장\nI 가방" : "";
         if (Time.unscaledTime >= nextPickupRefresh)
@@ -110,6 +133,7 @@ public class PlayerMenuUI : MonoBehaviour
     private void Rebuild()
     {
         if (panel != null) { panel.SetActive(false); Destroy(panel); }
+        if (HudController.Instance != null) return;
         if (session.State == PlayerRunState.Running && !inventoryView) return;
         if (session.UsesSceneFlow && session.State == PlayerRunState.Lobby && !lobbyPanelOpen && !inventoryView) return;
         RectTransform root = Rect("Menu",canvas.transform,new Vector2(190,-60),new Vector2(900,600));
@@ -123,7 +147,7 @@ public class PlayerMenuUI : MonoBehaviour
         Label(root,new Vector2(30,-20),new Vector2(840,42),"로비 / 플레이어 강화",26);
         Label(root,new Vector2(30,-70),new Vector2(840,30),$"블루 크리스탈: {session.Progression.Data.crystals}개    |    강화 1회당 크리스탈 1개",18);
         PlayerStats stats = GetComponent<PlayerStats>();
-        string[] values = { $"{stats.MaxHealth} / 15",$"{stats.MaxMana} / 200",$"{stats.MoveSpeed:0.#} / 20",$"{stats.BagSize} / 100",$"{stats.AttackMultiplier:0.0} / 1.5",$"{stats.DashCooldown:0.0}초 / 2초" };
+        string[] values = { $"{stats.MaxHealth} / 15",$"{stats.MaxMana} / 200",$"{stats.MoveSpeed:0.#} / 20",$"{stats.BagSize} / {6 + PlayerProgression.MaxLevels[3]}",$"{stats.AttackMultiplier:0.0} / 1.5",$"{stats.DashCooldown:0.0}초 / 2초" };
         for (int i=0;i<6;i++)
         {
             int index=i; float y=-120-i*55;

@@ -31,6 +31,7 @@ public class ShopTestUI : MonoBehaviour
     private bool isOpen;
 
     public bool IsOpen => isOpen;
+    public int CurrentGold => currentGold;
 
     private void Awake()
     {
