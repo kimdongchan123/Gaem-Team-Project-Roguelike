@@ -38,6 +38,7 @@ public static class PlayerSystemFactory
         firePointObject.transform.SetParent(aimPivot.transform, false);
         firePointObject.transform.localPosition = new Vector3(0.55f, 0f, 0f);
 
+        playerObject.AddComponent<PlayerWeaponAudio>();
         PlayerWeaponController weaponController = playerObject.AddComponent<PlayerWeaponController>();
         WeaponData[] catalog = CreateWeapons();
         weaponController.SetTestWeaponData(
@@ -120,7 +121,7 @@ public static class PlayerSystemFactory
         SpriteRenderer spriteRenderer = projectileObject.AddComponent<SpriteRenderer>();
         spriteRenderer.sprite = CreateSprite(new Color(1f, 0.95f, 0.25f));
         spriteRenderer.sortingOrder = 20;
-        projectileObject.transform.localScale = new Vector3(0.25f, 0.25f, 1f);
+        projectileObject.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
 
         PlayerProjectile projectile = projectileObject.AddComponent<PlayerProjectile>();
         projectile.SetTargetLayer(LayerMask.GetMask("Monster"));
