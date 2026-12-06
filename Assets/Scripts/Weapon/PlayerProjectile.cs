@@ -18,6 +18,7 @@ public class PlayerProjectile : MonoBehaviour
     private Vector2 targetPosition;
     private WeaponAttackType attackType;
     private PlayerHealth ownerHealth;
+    private SpriteRenderer visualRenderer;
     private bool isInitialized;
     private bool hasResolved;
     private readonly List<Collider2D> overlaps = new List<Collider2D>();
@@ -87,6 +88,7 @@ public class PlayerProjectile : MonoBehaviour
     public void Initialize(WeaponData weapon, float damageAmount, Vector2 newTargetPosition, PlayerHealth newOwnerHealth)
     {
         Initialize(damageAmount, weapon.ProjectileSpeed, weapon.ProjectileLifeTime);
+        ApplyWeaponSprite(weapon.WeaponName);
         attackType = weapon.AttackType;
         explosionRadius = weapon.ExplosionRadius;
         areaDamageInterval = weapon.AreaDamageInterval;
@@ -102,12 +104,35 @@ public class PlayerProjectile : MonoBehaviour
             moveSpeed = 0f;
             remainingLifetime = weapon.EffectDuration;
             nextAreaDamageTime = Time.time;
-            transform.localScale = Vector3.one * explosionRadius * 2f;
+            transform.localScale = Vector3.one * explosionRadius * 4f;
         }
         else if (attackType == WeaponAttackType.ExplosiveProjectile || attackType == WeaponAttackType.TargetExplosion)
         {
-            transform.localScale = Vector3.one * 0.35f;
+            transform.localScale = Vector3.one * 0.7f;
         }
+    }
+
+    private void ApplyWeaponSprite(string weaponName)
+    {
+        if (visualRenderer == null) visualRenderer = GetComponent<SpriteRenderer>();
+        if (visualRenderer == null) return;
+
+        string spriteName;
+        switch (weaponName)
+        {
+            case "AK47": spriteName = "AK47_Bullet"; break;
+            case "M249": spriteName = "M249_Bullet"; break;
+            case "Shotgun": spriteName = "Shotgun_Pellet"; break;
+            case "Rocket Launcher": spriteName = "Rocket_Launcher_Rocket"; break;
+            case "Guided Missile": spriteName = "Homing_Missile_Launcher_Missile"; break;
+            case "Fire Ball": spriteName = "Fireball_Staff_Fireball"; break;
+            case "Black Hole Gun": spriteName = "Black_Hole_Gun_VoidOrb"; break;
+            case "Magic Gatling": spriteName = "Magic_Gatling_MagicBolt"; break;
+            default: return;
+        }
+
+        Sprite weaponSprite = Resources.Load<Sprite>("ProjectileGraphics/" + spriteName);
+        if (weaponSprite != null) visualRenderer.sprite = weaponSprite;
     }
 
     public void SetTargetLayer(LayerMask newTargetLayer) => targetLayer = newTargetLayer;

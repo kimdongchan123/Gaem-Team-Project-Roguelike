@@ -12,15 +12,7 @@ public static class PlayerSystemFactory
 
         SpriteRenderer spriteRenderer = playerObject.GetComponent<SpriteRenderer>();
         if (spriteRenderer == null) spriteRenderer = playerObject.AddComponent<SpriteRenderer>();
-        if (existingPlayer == null)
-        {
-            spriteRenderer.sprite = CreateSprite(new Color(0.2f, 0.7f, 1f));
-            spriteRenderer.sortingOrder = 10;
-            Texture2D bodyTexture = spriteRenderer.sprite.texture;
-            bodyTexture.SetPixel(11, 11, Color.white);
-            bodyTexture.SetPixel(12, 11, Color.black);
-            bodyTexture.Apply();
-        }
+        spriteRenderer.sortingOrder = 10;
         if (playerObject.GetComponent<Collider2D>() == null)
             playerObject.AddComponent<CircleCollider2D>().radius = 0.22f;
         CapsuleCollider2D capsule = playerObject.GetComponent<CapsuleCollider2D>();
@@ -38,15 +30,15 @@ public static class PlayerSystemFactory
         GameObject gun = new GameObject("Test Weapon Visual");
         gun.transform.SetParent(aimPivot.transform, false);
         gun.transform.localPosition = new Vector3(0.35f, -0.08f, 0f);
-        gun.transform.localScale = new Vector3(0.5f, 0.14f, 1f);
+        gun.transform.localScale = Vector3.one * 0.55f;
         SpriteRenderer gunRenderer = gun.AddComponent<SpriteRenderer>();
-        gunRenderer.sprite = CreateSprite(new Color(0.75f, 0.8f, 0.85f));
         gunRenderer.sortingOrder = 11;
 
         GameObject firePointObject = new GameObject("FirePoint");
         firePointObject.transform.SetParent(aimPivot.transform, false);
         firePointObject.transform.localPosition = new Vector3(0.55f, 0f, 0f);
 
+        playerObject.AddComponent<PlayerWeaponAudio>();
         PlayerWeaponController weaponController = playerObject.AddComponent<PlayerWeaponController>();
         WeaponData[] catalog = CreateWeapons();
         weaponController.SetTestWeaponData(
@@ -54,6 +46,7 @@ public static class PlayerSystemFactory
             firePointObject.transform,
             CreateProjectilePrefab(monsterLayer, playerLayer),
             LayerMask.GetMask("Monster"));
+        playerObject.AddComponent<PlayerGraphics>();
 
         PlayerWeaponHud weaponHud = playerObject.AddComponent<PlayerWeaponHud>();
         weaponHud.SetTarget(weaponController, playerObject.GetComponent<PlayerHealth>(), playerMana);
@@ -128,7 +121,7 @@ public static class PlayerSystemFactory
         SpriteRenderer spriteRenderer = projectileObject.AddComponent<SpriteRenderer>();
         spriteRenderer.sprite = CreateSprite(new Color(1f, 0.95f, 0.25f));
         spriteRenderer.sortingOrder = 20;
-        projectileObject.transform.localScale = new Vector3(0.25f, 0.25f, 1f);
+        projectileObject.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
 
         PlayerProjectile projectile = projectileObject.AddComponent<PlayerProjectile>();
         projectile.SetTargetLayer(LayerMask.GetMask("Monster"));
