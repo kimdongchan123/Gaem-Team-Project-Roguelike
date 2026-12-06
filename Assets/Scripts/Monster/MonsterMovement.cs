@@ -52,7 +52,9 @@ public static class MonsterMovement
         return mover.position;
     }
 
-    private static bool CastToWall(Transform mover, Vector2 origin, float radius, Vector2 direction, float distance, out RaycastHit2D wallHit)
+    // origin에서 direction으로 distance만큼 갈 때 처음 닿는 벽(막힌 콜라이더). 몬스터 탄도 이 함수로 벽을 판정함
+    // mover: 무시할 자기 자신 (없으면 null)
+    public static bool CastToWall(Transform mover, Vector2 origin, float radius, Vector2 direction, float distance, out RaycastHit2D wallHit)
     {
         wallHit = default;
 
@@ -66,7 +68,7 @@ public static class MonsterMovement
         for (int i = 0; i < count; i++)
         {
             Collider2D other = hits[i].collider;
-            if (other.isTrigger || other.transform.IsChildOf(mover) || hits[i].distance >= nearest)
+            if (other.isTrigger || (mover != null && other.transform.IsChildOf(mover)) || hits[i].distance >= nearest)
             {
                 continue;
             }

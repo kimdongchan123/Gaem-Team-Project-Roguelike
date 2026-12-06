@@ -25,6 +25,12 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
 
     public float attackCooldown = 3f;
 
+    [Header("Melee (할퀴기 쿨타임 동안)")]
+    [Tooltip("할퀴기를 다시 쓸 수 있을 때까지 쫓아와서 근접공격함")]
+    public MonsterMelee melee = new MonsterMelee();
+
+    public LayerMask playerLayer;
+
     private Transform playerTransform;
 
     private float attackTimer = 0f;
@@ -32,7 +38,7 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
     // 탄을 쏜 직후 잠깐 공격 애니메이션 재생
     public float attackAnimationTime = 0.5f;
     private float lastFireTime = -999f;
-    public bool IsAttacking => Time.time - lastFireTime < attackAnimationTime;
+    public bool IsAttacking => Time.time - lastFireTime < attackAnimationTime || melee.IsSwinging;
 
     [Tooltip("공격 애니메이션 시작 후 탄이 나가기까지의 시간 (할퀴는 프레임에 맞춤)")]
     public float fireDelay = 0.25f;
@@ -41,6 +47,14 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
 
     private void Start()
     {
+        if (playerLayer.value == 0)
+        {
+            playerLayer = LayerMask.GetMask("Player");
+        }
+
+        // 처음 사거리에 들어오면 바로 할퀴기를 쓸 수 있게 함
+        attackTimer = attackCooldown;
+
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
@@ -62,13 +76,31 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
         float distance = Vector3.Distance(transform.position, playerTransform.position);
         float attackRange = monsterData != null ? monsterData.attackRange : 1f;
 
-        if (distance <= attackRange)
+        // 쿨타임은 사거리 밖에서도 흐름
+        attackTimer += Time.deltaTime;
+
+        // 할퀴고 탄이 나갈 때까지는 제자리
+        if (firePending)
         {
-            UpdateAttack();
+            UpdateFire();
+            return;
+        }
+
+        bool skillReady = attackTimer >= attackCooldown;
+        if (skillReady && distance <= attackRange && !melee.IsSwinging)
+        {
+            StartSkill();
+        }
+        else if (distance > attackRange)
+        {
+            melee.Cancel();
+            ApproachPlayer(distance);
         }
         else
         {
-            ApproachPlayer(distance);
+            // 쿨타임 동안 사거리 안: 쫓아가서 근접공격
+            int damage = monsterData != null ? Mathf.RoundToInt(monsterData.attackPower) : 1;
+            melee.Tick(transform, playerTransform, playerLayer, damage);
         }
     }
 
@@ -100,19 +132,18 @@ public class AcceleratingMonster : MonoBehaviour, IMonsterAttackState
         MonsterMovement.MoveTowards(transform, playerTransform.position, speed * Time.deltaTime);
     }
 
-    private void UpdateAttack()
+    // 멈춰서 할퀴기 → fireDelay 뒤 발톱 탄 발사
+    private void StartSkill()
     {
-        attackTimer += Time.deltaTime;
+        attackTimer = 0f;
+        lastFireTime = Time.time;
+        firePending = true;
+        MonsterSkillFx.BeastSlash(transform.position, (playerTransform.position - transform.position).normalized);
+    }
 
-        if (attackTimer >= attackCooldown)
-        {
-            attackTimer = 0f;
-            lastFireTime = Time.time;
-            firePending = true;
-            MonsterSkillFx.BeastSlash(transform.position, (playerTransform.position - transform.position).normalized);
-        }
-
-        if (firePending && Time.time - lastFireTime >= fireDelay)
+    private void UpdateFire()
+    {
+        if (Time.time - lastFireTime >= fireDelay)
         {
             firePending = false;
             FireFan();

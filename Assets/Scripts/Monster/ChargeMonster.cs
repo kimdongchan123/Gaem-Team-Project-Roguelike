@@ -27,6 +27,10 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
     [Tooltip("돌진이 끝났을 때 피해를 주는 반경 (몬스터 몸 크기 정도)")]
     public float hitRadius = 0.8f;
 
+    [Header("Melee (돌진 쿨타임 동안)")]
+    [Tooltip("돌진을 다시 쓸 수 있을 때까지 쫓아와서 근접공격함")]
+    public MonsterMelee melee = new MonsterMelee();
+
     private Transform playerTransform;
 
     private State currentState = State.Idle;
@@ -35,8 +39,8 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
     private float trailTimer;
     private MonsterFxSprite laneFx;
 
-    // 돌진 준비와 돌진하는 동안 공격 애니메이션 재생
-    public bool IsAttacking => currentState == State.Telegraph || currentState == State.Charging;
+    // 돌진 준비·돌진·근접공격 휘두르는 동안 공격 애니메이션 재생
+    public bool IsAttacking => currentState == State.Telegraph || currentState == State.Charging || melee.IsSwinging;
 
     private Vector3 chargeEndPosition;
 
@@ -200,11 +204,15 @@ public class ChargeMonster : MonoBehaviour, IMonsterAttackState
         }
     }
 
+    // 쿨타임 동안 가만히 있지 않고 쫓아가서 근접공격. 쿨타임이 끝나면 휘두르던 공격을 마친 뒤 다시 돌진 준비
     private void UpdateCooldown()
     {
         stateTimer += Time.deltaTime;
 
-        if (stateTimer >= chargeCooldown)
+        int damage = monsterData != null ? Mathf.RoundToInt(monsterData.attackPower) : 1;
+        melee.Tick(transform, playerTransform, playerLayer, damage);
+
+        if (stateTimer >= chargeCooldown && !melee.IsSwinging)
         {
             currentState = State.Idle;
         }

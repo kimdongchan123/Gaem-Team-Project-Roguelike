@@ -146,6 +146,21 @@ public class PlayerProjectile : MonoBehaviour
         return filter;
     }
 
+    // Distance to the first solid (non-trigger) collider that is not a player or monster, capped at distance.
+    private float GetWallDistance(float distance)
+    {
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(~LayerMask.GetMask("Player", "Monster", "Ignore Raycast"));
+        filter.useTriggers = false;
+        Physics2D.CircleCast(transform.position, hitRadius, transform.right, filter, castHits, distance);
+        float nearest = distance;
+        foreach (RaycastHit2D hit in castHits)
+        {
+            if (hit.distance < nearest) nearest = hit.distance;
+        }
+        return nearest;
+    }
+
     private bool CheckHit(float distance)
     {
         if (hasResolved) return false;
@@ -160,8 +175,11 @@ public class PlayerProjectile : MonoBehaviour
             }
         }
 
+        // Walls (tilemap, doors) stop the projectile: only monsters in front of the wall can be hit.
+        float wallDistance = GetWallDistance(distance);
+
         // Sweep the complete travel distance, rather than testing only the end position.
-        Physics2D.CircleCast(transform.position, hitRadius, transform.right, TargetFilter(), castHits, distance);
+        Physics2D.CircleCast(transform.position, hitRadius, transform.right, TargetFilter(), castHits, wallDistance);
         MonsterHealth nearestTarget = null;
         float nearestDistance = float.PositiveInfinity;
         foreach (RaycastHit2D hit in castHits)
@@ -174,7 +192,14 @@ public class PlayerProjectile : MonoBehaviour
             }
         }
 
-        if (nearestTarget == null) return false;
+        if (nearestTarget == null)
+        {
+            if (wallDistance >= distance) return false;
+            // Hit a wall: plain shots disappear, explosive shots explode at the wall.
+            transform.position += transform.right * wallDistance;
+            Expire();
+            return true;
+        }
         transform.position += transform.right * nearestDistance;
         ResolveHit(nearestTarget);
         return true;
